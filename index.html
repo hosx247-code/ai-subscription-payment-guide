@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Subscription Payment & USDT Network Fee Calculator</title>
+  <meta name="description" content="Zero-dependency browser calculator comparing local bank card FX surcharges, prepaid virtual cards (VCC), and USDT Polygon/BEP20/TRC20 total costs for ChatGPT, Claude, and Codex." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --blue: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Arabic", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover { border-color: var(--blue); color: var(--text); }
+    .lang-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: #e2e8f0;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--blue);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .net-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .net-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .net-pill span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .net-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .regional-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+      display: none;
+    }
+    .regional-box.visible { display: block; }
+    .regional-box label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: #a7f3d0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .regional-hint {
+      margin: 6px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .result-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: rgba(31, 41, 55, 0.55);
+    }
+    .result-item.best {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.75));
+    }
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .res-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+    .res-price {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #34d399;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-item:not(.best) .res-price {
+      color: #e2e8f0;
+      font-size: 1.2rem;
+    }
+    .res-sub {
+      margin-top: 4px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .savings-banner {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.9rem;
+      color: #bae6fd;
+    }
+    .catalog-wrap {
+      margin-top: 22px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(31, 41, 55, 0.6);
+    }
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .cta {
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .cta.primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1 id="t-title">AI Subscription Payment &amp; USDT Fee Calculator</h1>
+        <p id="t-subtitle">Compare local bank card FX/tax surcharges, virtual prepaid cards (VCC), and 0%-gateway-fee USDT networks locally in your browser.</p>
+      </div>
+      <div class="lang-bar" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="fa">فارسی</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="ar">العربية</button>
+        <button class="lang-btn" data-lang="zh-hk">繁體中文</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 id="t-inputs">1. Choose Plan &amp; Payment Parameters</h2>
+
+        <div class="field">
+          <label for="skuSelect" id="t-sku-label">Subscription Plan (Public USD Catalog)</label>
+          <select id="skuSelect"></select>
+        </div>
+
+        <div class="field">
+          <label id="t-net-label">USDT Settlement Network (0% Gateway Fee)</label>
+          <div class="net-pills" id="netPills">
+            <button type="button" class="net-pill active" data-net="polygon" data-fee="0.01">
+              <strong>Polygon</strong>
+              <span>~$0.01 · 5–15s</span>
+            </button>
+            <button type="button" class="net-pill" data-net="bep20" data-fee="0.05">
+              <strong>BEP20</strong>
+              <span>~$0.05 · 5–15s</span>
+            </button>
+            <button type="button" class="net-pill" data-net="trc20" data-fee="1.20">
+              <strong>TRC20</strong>
+              <span>~$1.20 · 20–60s</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customGas" id="t-gas-label">Exchange / Wallet Network Fee Override (USD)</label>
+          <input type="number" id="customGas" min="0" max="20" step="0.01" value="0.01" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="vccPct" id="t-vcc-pct">Virtual Card (VCC) Reload Fee (%)</label>
+            <input type="number" id="vccPct" min="0" max="40" step="0.5" value="8" />
+          </div>
+          <div class="field">
+            <label for="vccFixed" id="t-vcc-fixed">VCC Monthly Amortized Fee ($)</label>
+            <input type="number" id="vccFixed" min="0" max="25" step="0.5" value="2.00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bankFx" id="t-bank-fx">Local Bank Card FX Spread / Dollar Tax (%)</label>
+          <input type="number" id="bankFx" min="0" max="60" step="0.5" value="15" />
+        </div>
+
+        <div class="regional-box" id="regionalBox">
+          <label>
+            <input type="checkbox" id="applyRegional" checked />
+            <span id="regionalLabel"></span>
+          </label>
+          <p class="regional-hint" id="regionalHint"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="t-results">2. Real Total Cost Breakdown</h2>
+
+        <div class="result-item best">
+          <div class="res-top">
+            <span class="res-title" id="t-usdt-title">Automated USDT Direct Settlement</span>
+            <span class="res-price" id="outUsdt">$20.91</span>
+          </div>
+          <div class="res-sub" id="outUsdtSub"></div>
+        </div>
+
+        <div class="result-item">
+          <div class="res-top">
+            <span class="res-title" id="t-vcc-title">Prepaid Virtual Card (VCC) Estimate</span>
+            <span class="res-price" id="outVcc">$24.57</span>
+          </div>
+          <div class="res-sub" id="outVccSub"></div>
+        </div>
+
+        <div class="result-item">
+          <div class="res-top">
+            <span class="res-title" id="t-bank-title">Local Bank Card (w/ FX &amp; Tax)</span>
+            <span class="res-price" id="outBank">$24.04</span>
+          </div>
+          <div class="res-sub" id="outBankSub"></div>
+        </div>
+
+        <div class="savings-banner" id="outSavings"></div>
+
+        <div class="links-row">
+          <a id="linkStore" class="cta primary" href="https://hos24-7.com/" target="_blank" rel="noopener noreferrer">Open Storefront</a>
+          <a id="linkTools" class="cta" href="https://hos24-7.com/tools/" target="_blank" rel="noopener noreferrer">Online Free Tools</a>
+          <a id="linkTg" class="cta" href="https://t.me/HOS247_Updates" target="_blank" rel="noopener noreferrer">Stock Alerts (@HOS247_Updates)</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="card catalog-wrap">
+      <h2 id="t-catalog-title">3. Transparent 8-SKU Public Catalog Reference</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th id="th-plan">Plan</th>
+              <th id="th-public">Public Price</th>
+              <th id="th-poly">USDT (Polygon)</th>
+              <th id="th-bep">USDT (BEP20)</th>
+              <th id="th-trc">USDT (TRC20)</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer id="t-footer">
+      100% client-side static page · Zero cookies, zero trackers, zero external CDN calls · Open-source MIT License.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SKUS = [
+        { id: "go", name: "ChatGPT Go (1M Direct Top-Up)", price: 7.50 },
+        { id: "plus", name: "ChatGPT Plus (1M Direct Top-Up)", price: 20.90 },
+        { id: "pro5x", name: "ChatGPT Pro 5X ($100 Official Top-Up)", price: 109.00 },
+        { id: "pro20x", name: "ChatGPT Pro 20X ($200 Official Top-Up)", price: 189.00 },
+        { id: "claude-pro", name: "Claude Pro (1M Direct Top-Up)", price: 25.90 },
+        { id: "claude-kyc", name: "Claude Pro (1M KYC-Verified Ready Account)", price: 69.00 },
+        { id: "claude-max", name: "Claude Max 5X ($100 Official Direct CDK)", price: 139.00 },
+        { id: "codex", name: "OpenAI Codex (500 Credits Pack)", price: 27.90 }
+      ];
+
+      const REGIONAL = {
+        fa: { lowCode: "IR150", highCode: "IR800", lowMin: 18, lowOff: 1.50, highMin: 65, highOff: 8.00 },
+        es: { lowCode: "LATAM150", highCode: "LATAM800", lowMin: 18, lowOff: 1.50, highMin: 65, highOff: 8.00 },
+        ar: { lowCode: "MENA150", highCode: "MENA800", lowMin: 18, lowOff: 1.50, highMin: 65, highOff: 8.00 }
+      };
+
+      const I18N = {
+        en: {
+          dir: "ltr",
+          title: "AI Subscription Payment & USDT Fee Calculator",
+          subtitle: "Compare local bank card FX/tax surcharges, virtual prepaid cards (VCC), and 0%-gateway-fee USDT networks locally in your browser.",
+          inputs: "1. Choose Plan & Payment Parameters",
+          skuLabel: "Subscription Plan (Public USD Catalog)",
+          netLabel: "USDT Settlement Network (0% Gateway Fee)",
+          gasLabel: "Exchange / Wallet Network Fee Override (USD)",
+          vccPct: "Virtual Card (VCC) Reload Fee (%)",
+          vccFixed: "VCC Monthly Amortized Fee ($)",
+          bankFx: "Local Bank Card FX Spread / Dollar Tax (%)",
+          results: "2. Real Total Cost Breakdown",
+          usdtTitle: "Automated USDT Direct Settlement",
+          vccTitle: "Prepaid Virtual Card (VCC) Estimate",
+          bankTitle: "Local Bank Card (w/ FX & Tax)",
+          catalogTitle: "3. Transparent 8-SKU Public Catalog Reference",
+          thPlan: "Plan", thPublic: "Public Price", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/", toolsUrl: "https://hos24-7.com/tools/",
+          storeBtn: "Open Storefront", toolsBtn: "Online Free Tools", tgBtn: "Stock Alerts (@HOS247_Updates)",
+          footer: "100% client-side static page · Zero cookies, zero trackers, zero external CDN calls · Open-source MIT License.",
+          savingsTpl: (mVcc, yVcc, mBank) => `Estimated savings vs. VCC: $${mVcc}/month ($${yVcc}/year) · vs. Local Card w/ FX: $${mBank}/month.`
+        },
+        ru: {
+          dir: "ltr",
+          title: "Калькулятор оплаты AI-подписок и комиссий USDT",
+          subtitle: "Сравните реальную стоимость виртуальных карт (VCC), банковского FX-спреда и прямого пополнения за USDT (Polygon / BEP20 / TRC20).",
+          inputs: "1. Выберите тариф и параметры оплаты",
+          skuLabel: "Тариф (единые публичные цены USD)",
+          netLabel: "Сеть USDT (0% комиссия шлюза)",
+          gasLabel: "Комиссия сети / вывода с биржи (USD)",
+          vccPct: "Комиссия пополнения виртуальной карты (%)",
+          vccFixed: "Выпуск/обслуживание VCC в месяц ($)",
+          bankFx: "Наценка/конвертация банковской карты (%)",
+          results: "2. Итоговый расчёт стоимости",
+          usdtTitle: "Прямая оплата USDT (0% шлюз)",
+          vccTitle: "Оценка через виртуальную карту (VCC)",
+          bankTitle: "Зарубежная/локальная карта с FX-спредом",
+          catalogTitle: "3. Таблица 8 публичных тарифов (USD)",
+          thPlan: "Тариф", thPublic: "Публичная цена", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/ru/", toolsUrl: "https://hos24-7.com/ru/tools/",
+          storeBtn: "Витрина RU", toolsBtn: "Бесплатные инструменты", tgBtn: "Канал наличия (@HOS247_Updates)",
+          footer: "100% локальный статический инструмент · Без трекеров, куки и внешних CDN · Лицензия MIT.",
+          savingsTpl: (mVcc, yVcc, mBank) => `Экономия к VCC: $${mVcc}/мес ($${yVcc}/год) · к банковской карте с FX: $${mBank}/мес.`
+        },
+        fa: {
+          dir: "rtl",
+          title: "محاسبه‌گر هزینه پرداخت اشتراک هوش مصنوعی و کارمزد شبکه‌های USDT",
+          subtitle: "مقایسه هزینه واقعی کارت مجازی (VCC)، واسطه ارزی و پرداخت مستقیم با تتر (Polygon / BEP20 / TRC20) بدون کارمزد درگاه.",
+          inputs: "۱. انتخاب اشتراک و پارامترهای پرداخت",
+          skuLabel: "طرح اشتراک (لیست قیمت دلاری)",
+          netLabel: "شبکه انتقال تتر (کارمزد درگاه ۰٪)",
+          gasLabel: "کارمزد برداشت صرافی / شبکه (دلار)",
+          vccPct: "کارمزد شارژ کارت مجازی (٪)",
+          vccFixed: "هزینه ماهانه صدور/نگهداری VCC ($)",
+          bankFx: "کارمزد تبدیل ارز / واسطه ریالی (٪)",
+          results: "۲. مقایسه هزینه نهایی",
+          usdtTitle: "پرداخت مستقیم با USDT (کارمزد درگاه ۰٪)",
+          vccTitle: "برآورد هزینه با کارت مجازی (VCC)",
+          bankTitle: "برآورد با کارمزد تبدیل ارز / واسطه",
+          catalogTitle: "۳. جدول شفاف ۸ محصول (دلار آمریکا)",
+          thPlan: "محصول", thPublic: "قیمت پایه", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/fa/", toolsUrl: "https://hos24-7.com/fa/tools/",
+          storeBtn: "فروشگاه فارسی", toolsBtn: "ابزارهای رایگان آنلاین", tgBtn: "کانال موجودی (@HOS247_Updates)",
+          footer: "صفحه کاملاً ایستا و سمت کاربر · بدون ردیاب و کوکی · متن‌باز تحت مجوز MIT.",
+          regLabel: "اعمال کد تخفیف منطقه‌ای ایران (IR150 / IR800)",
+          regHint: "IR150: کاهش $1.50 برای خرید $18 به بالا · IR800: کاهش $8.00 برای خرید $65 به بالا (غیرقابل تجمیع با لینک افیلیت).",
+          savingsTpl: (mVcc, yVcc, mBank) => `صرفه‌جویی نسبت به VCC: $${mVcc} در ماه ($${yVcc} در سال) · نسبت به واسطه/تبدیل ارز: $${mBank} در ماه.`
+        },
+        es: {
+          dir: "ltr",
+          title: "Calculadora de Pagos AI y Comisiones de Red USDT",
+          subtitle: "Compara el costo real de tarjetas locales con impuestos cambiarios, tarjetas virtuales (VCC) y USDT en Polygon / BEP20 / TRC20.",
+          inputs: "1. Selecciona el plan y los parámetros",
+          skuLabel: "Plan de suscripción (Catálogo público USD)",
+          netLabel: "Red USDT (0% comisión de pasarela)",
+          gasLabel: "Comisión de retiro / gas de red (USD)",
+          vccPct: "Comisión de recarga VCC (%)",
+          vccFixed: "Costo mensual prorrateado de VCC ($)",
+          bankFx: "Impuesto cambiario / spread bancario (%)",
+          results: "2. Desglose de costo total real",
+          usdtTitle: "Liquidación directa con USDT (0% pasarela)",
+          vccTitle: "Estimación con Tarjeta Virtual (VCC)",
+          bankTitle: "Tarjeta bancaria local (con FX e impuestos)",
+          catalogTitle: "3. Catálogo público transparente de 8 planes",
+          thPlan: "Plan", thPublic: "Precio público", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/es/", toolsUrl: "https://hos24-7.com/es/tools/",
+          storeBtn: "Ir a la tienda ES", toolsBtn: "Herramientas gratuitas", tgBtn: "Alertas de stock (@HOS247_Updates)",
+          footer: "Herramienta estática 100% local · Sin cookies, sin rastreadores ni CDN externos · Licencia MIT.",
+          regLabel: "Aplicar cupón regional LATAM (LATAM150 / LATAM800)",
+          regHint: "LATAM150: -$1.50 desde $18 · LATAM800: -$8.00 desde $65 (no acumulable con enlaces de afiliado).",
+          savingsTpl: (mVcc, yVcc, mBank) => `Ahorro estimado frente a VCC: $${mVcc}/mes ($${yVcc}/año) · frente a tarjeta local: $${mBank}/mes.`
+        },
+        ar: {
+          dir: "rtl",
+          title: "حاسبة طرق دفع اشتراكات الذكاء الاصطناعي ورسوم شبكات USDT",
+          subtitle: "قارن التكلفة الفعلية للبطاقة البنكية ورسوم الصرف والبطاقات الافتراضية (VCC) مقابل الدفع المباشر بـ USDT دون رسوم بوابة.",
+          inputs: "1. اختر الباقة ومعاملات الدفع",
+          skuLabel: "باقة الاشتراك (الأسعار المعلنة بالدولار)",
+          netLabel: "شبكة USDT (رسوم بوابة الدفع 0%)",
+          gasLabel: "تعديل رسوم الشبكة / السحب (دولار)",
+          vccPct: "رسوم شحن البطاقة الافتراضية (%)",
+          vccFixed: "الرسوم الشهرية التقريبية للبطاقة ($)",
+          bankFx: "فارق الصرف / رسوم التحويل البنكي (%)",
+          results: "2. مقارنة التكلفة الإجمالية الفعلية",
+          usdtTitle: "الدفع المباشر بـ USDT (0% رسوم بوابة)",
+          vccTitle: "التكلفة التقديرية بالبطاقة الافتراضية (VCC)",
+          bankTitle: "البطاقة البنكية المحلية (مع فارق الصرف)",
+          catalogTitle: "3. جدول الأسعار الشفاف للباقات الثماني",
+          thPlan: "الباقة", thPublic: "السعر المعلن", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/ar/", toolsUrl: "https://hos24-7.com/ar/tools/",
+          storeBtn: "المتجر العربي", toolsBtn: "أدوات مجانية أونلاين", tgBtn: "إشعارات المخزون (@HOS247_Updates)",
+          footer: "صفحة ثابتة تعمل بالكامل محلياً في المتصفح · دون تتبع أو ملفات خارجية · رخصة MIT.",
+          regLabel: "تطبيق كود الخصم الإقليمي MENA (MENA150 / MENA800)",
+          regHint: "MENA150: خصم $1.50 للطلبات من $18 فأكثر · MENA800: خصم $8.00 للطلبات من $65 فأكثر (لا يجمع مع رابط الشريك).",
+          savingsTpl: (mVcc, yVcc, mBank) => `التوفير المقدر مقابل VCC: $${mVcc}/شهرياً ($${yVcc}/سنوياً) · مقابل البطاقة البنكية: $${mBank}/شهرياً.`
+        },
+        "zh-hk": {
+          dir: "ltr",
+          title: "AI 訂閱支付方式與 USDT 網絡手續費計算器",
+          subtitle: "純本地瀏覽器測算：橫向比較銀行卡外幣點差、預付虛擬卡（VCC）增值費與 0% 閘道費 USDT（Polygon / BEP20 / TRC20）實付總價。",
+          inputs: "1. 選擇方案與支付參數",
+          skuLabel: "訂閱方案（公開美元定價）",
+          netLabel: "USDT 結算網絡（0% 支付閘道費）",
+          gasLabel: "自訂交易所提幣／礦工費（USD）",
+          vccPct: "虛擬卡（VCC）增值手續費（%）",
+          vccFixed: "虛擬卡每月攤銷開卡／月費（$）",
+          bankFx: "銀行卡外幣手續費及匯率點差（%）",
+          results: "2. 實付總成本拆解",
+          usdtTitle: "USDT 自動結算實付（0% 閘道費）",
+          vccTitle: "預付虛擬卡（VCC）估算總價",
+          bankTitle: "銀行卡外幣結算估算總價",
+          catalogTitle: "3. 8 款公開方案價格與三鏈實付速查",
+          thPlan: "方案", thPublic: "公開價", thPoly: "USDT (Polygon)", thBep: "USDT (BEP20)", thTrc: "USDT (TRC20)",
+          storeUrl: "https://hos24-7.com/zh-hk/", toolsUrl: "https://hos24-7.com/zh-hk/tools/",
+          storeBtn: "前往繁體中文專頁", toolsBtn: "線上免費工具集", tgBtn: "即時補貨頻道 (@HOS247_Updates)",
+          footer: "100% 純前端本地運行 · 無 Cookie、無外部追蹤、無外部 CDN 依賴 · MIT 開源授權。",
+          savingsTpl: (mVcc, yVcc, mBank) => `對比虛擬卡預計可省：$${mVcc}/月（$${yVcc}/年）· 對比銀行卡外幣點差可省：$${mBank}/月。`
+        }
+      };
+
+      let currentLang = "en";
+      const skuSelect = document.getElementById("skuSelect");
+      const customGas = document.getElementById("customGas");
+      const vccPct = document.getElementById("vccPct");
+      const vccFixed = document.getElementById("vccFixed");
+      const bankFx = document.getElementById("bankFx");
+      const regionalBox = document.getElementById("regionalBox");
+      const applyRegional = document.getElementById("applyRegional");
+
+      SKUS.forEach((s, idx) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} — $${s.price.toFixed(2)}`;
+        if (idx === 1) opt.selected = true;
+        skuSelect.appendChild(opt);
+      });
+
+      function getDiscount(price) {
+        const reg = REGIONAL[currentLang];
+        if (!reg || !applyRegional.checked) return { code: null, amount: 0 };
+        if (price >= reg.highMin) return { code: reg.highCode, amount: reg.highOff };
+        if (price >= reg.lowMin) return { code: reg.lowCode, amount: reg.lowOff };
+        return { code: null, amount: 0 };
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("catalogBody");
+        tbody.innerHTML = "";
+        SKUS.forEach((s) => {
+          const disc = getDiscount(s.price);
+          const net = s.price - disc.amount;
+          const tr = document.createElement("tr");
+          const discBadge = disc.code ? ` <span class="badge">${disc.code} -$${disc.amount.toFixed(2)}</span>` : "";
+          tr.innerHTML = `
+            <td>${s.name}${discBadge}</td>
+            <td>$${s.price.toFixed(2)}</td>
+            <td><strong>$${(net + 0.01).toFixed(2)}</strong></td>
+            <td>$${(net + 0.05).toFixed(2)}</td>
+            <td>$${(net + 1.20).toFixed(2)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function calculate() {
+        const sku = SKUS.find((x) => x.id === skuSelect.value) || SKUS[1];
+        const gas = Math.max(0, parseFloat(customGas.value) || 0);
+        const vp = Math.max(0, parseFloat(vccPct.value) || 0);
+        const vf = Math.max(0, parseFloat(vccFixed.value) || 0);
+        const fx = Math.max(0, parseFloat(bankFx.value) || 0);
+
+        const disc = getDiscount(sku.price);
+        const usdtNet = sku.price - disc.amount + gas;
+        const vccTotal = sku.price * (1 + vp / 100) + vf;
+        const bankTotal = sku.price * (1 + fx / 100);
+
+        document.getElementById("outUsdt").textContent = `$${usdtNet.toFixed(2)}`;
+        document.getElementById("outUsdtSub").textContent = disc.code
+          ? `$${sku.price.toFixed(2)} - $${disc.amount.toFixed(2)} (${disc.code}) + $${gas.toFixed(2)} gas (0% gateway)`
+          : `$${sku.price.toFixed(2)} + $${gas.toFixed(2)} gas (0% gateway)`;
+
+        document.getElementById("outVcc").textContent = `$${vccTotal.toFixed(2)}`;
+        document.getElementById("outVccSub").textContent = `$${sku.price.toFixed(2)} × (1 + ${vp}%) + $${vf.toFixed(2)}`;
+
+        document.getElementById("outBank").textContent = `$${bankTotal.toFixed(2)}`;
+        document.getElementById("outBankSub").textContent = `$${sku.price.toFixed(2)} × (1 + ${fx}%)`;
+
+        const mVcc = Math.max(0, vccTotal - usdtNet).toFixed(2);
+        const yVcc = (Math.max(0, vccTotal - usdtNet) * 12).toFixed(2);
+        const mBank = Math.max(0, bankTotal - usdtNet).toFixed(2);
+        document.getElementById("outSavings").textContent = I18N[currentLang].savingsTpl(mVcc, yVcc, mBank);
+        renderTable();
+      }
+
+      function setLang(lang) {
+        currentLang = I18N[lang] ? lang : "en";
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = t.dir;
+
+        document.getElementById("t-title").textContent = t.title;
+        document.getElementById("t-subtitle").textContent = t.subtitle;
+        document.getElementById("t-inputs").textContent = t.inputs;
+        document.getElementById("t-sku-label").textContent = t.skuLabel;
+        document.getElementById("t-net-label").textContent = t.netLabel;
+        document.getElementById("t-gas-label").textContent = t.gasLabel;
+        document.getElementById("t-vcc-pct").textContent = t.vccPct;
+        document.getElementById("t-vcc-fixed").textContent = t.vccFixed;
+        document.getElementById("t-bank-fx").textContent = t.bankFx;
+        document.getElementById("t-results").textContent = t.results;
+        document.getElementById("t-usdt-title").textContent = t.usdtTitle;
+        document.getElementById("t-vcc-title").textContent = t.vccTitle;
+        document.getElementById("t-bank-title").textContent = t.bankTitle;
+        document.getElementById("t-catalog-title").textContent = t.catalogTitle;
+        document.getElementById("th-plan").textContent = t.thPlan;
+        document.getElementById("th-public").textContent = t.thPublic;
+        document.getElementById("th-poly").textContent = t.thPoly;
+        document.getElementById("th-bep").textContent = t.thBep;
+        document.getElementById("th-trc").textContent = t.thTrc;
+        document.getElementById("t-footer").textContent = t.footer;
+
+        const linkStore = document.getElementById("linkStore");
+        const linkTools = document.getElementById("linkTools");
+        const linkTg = document.getElementById("linkTg");
+        linkStore.href = t.storeUrl;
+        linkStore.textContent = t.storeBtn;
+        linkTools.href = t.toolsUrl;
+        linkTools.textContent = t.toolsBtn;
+        linkTg.textContent = t.tgBtn;
+
+        if (REGIONAL[currentLang]) {
+          regionalBox.classList.add("visible");
+          document.getElementById("regionalLabel").textContent = t.regLabel;
+          document.getElementById("regionalHint").textContent = t.regHint;
+        } else {
+          regionalBox.classList.remove("visible");
+        }
+
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === currentLang);
+        });
+        calculate();
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setLang(btn.dataset.lang));
+      });
+
+      document.querySelectorAll(".net-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".net-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          customGas.value = pill.dataset.fee;
+          calculate();
+        });
+      });
+
+      [skuSelect, customGas, vccPct, vccFixed, bankFx, applyRegional].forEach((el) => {
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      setLang("en");
+    })();
+  </script>
+</body>
+</html>
