@@ -85,6 +85,7 @@ Live restock notifications (especially for limited-batch Claude KYC ready accoun
 
 - **[Stripe & 3DS Decline Error Codes Reference](docs/stripe-3ds-error-codes.md)** — Exact meanings and safe recovery steps for `card_declined`, `generic_decline`, `do_not_honor`, `authentication_required`, `incorrect_zip`, `fraudulent`, and velocity lockouts.
 - **[USDT Network Fee & Confirmation Speed Comparison](docs/usdt-network-fee-comparison.md)** — Side-by-side gas benchmarks for Polygon PoS, BEP20, TRC20, Arbitrum, and ERC20, plus exchange withdrawal net-amount checklists.
+- **[USDT Invoice Fee Reconciliation Examples (Gateway vs. Exchange vs. Gas)](docs/usdt-fee-reconciliation-examples.md)** — Exact reconciliation arithmetic for gateway processing fees, exchange withdrawal fees, and on-chain network gas, with worked AI subscription invoice examples, four failure counterexamples, and a six-field pre-send checklist.
 
 ---
 
