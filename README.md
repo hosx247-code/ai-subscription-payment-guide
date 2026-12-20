@@ -7,6 +7,19 @@
 
 ---
 
+## About & Independence Disclosure
+
+This repository is maintained by **[HOS24-7](https://hos24-7.com/)**, an independent cross-border AI subscription top-up, B2B wholesale supply, and free AI cost-comparison utility platform. **HOS24-7 is not affiliated with, endorsed by, or an official partner or authorized reseller of OpenAI, Anthropic, or Google, and is not a bank, virtual card issuer, or cryptocurrency exchange.**
+
+### Verifiable Public Operating Rules ([Trust Center](https://hos24-7.com/about/))
+- **Globally Unified USD Pricing (6 Languages):** Identical public USD catalog pricing across English, Russian, Spanish, Persian, Arabic, and Traditional Chinese storefronts; switching language never alters retail prices.
+- **Calculate-First Zero-Login Utilities:** 6 free client-side AI cost and availability calculators at [hos24-7.com/tools/](https://hos24-7.com/tools/) plus an official AI vendor change and pricing tracker at [hos24-7.com/updates/](https://hos24-7.com/updates/) — no login required.
+- **Upfront Delivery-Mode Clarity:** Every SKU states before checkout whether fulfillment is a **Direct Top-Up** (on your own eligible account, keeping existing chat history), an **Official Redeem Code**, **Activation Support**, or a **Separate KYC-Verified Ready Account** — zero shared or cracked pool accounts.
+- **Explicit Delivery Windows & 24-Hour Warranty:** Automated digital codes and credit packs typically deliver within **1–10 minutes** after on-chain USDT confirmation; assisted direct top-ups and activation-support plans typically complete within **15 minutes to 2 hours**. Missing items after confirmed USDT payment, codes failing to redeem, separate ready accounts failing first-time login, or eligible direct top-ups failing to activate are replaced free or refunded to the original USDT network within **24 hours** after verification via [@HDS_ChatGPT](https://t.me/HDS_ChatGPT). *(Wallet or exchange on-chain network fees on BEP20 / Polygon / TRC20 are separate from listed plan prices; post-delivery vendor bans caused by policy violations, abusive misuse, high-risk shared IPs, or ineligible-account orders are excluded.)*
+- **Trust Center & B2B Wholesale:** Full operating rules and verified official channels are published at **[hos24-7.com/about/](https://hos24-7.com/about/)**, and pre-funded USDT reseller tiers (Bronze / Silver / Gold) are detailed at **[hos24-7.com/wholesale/](https://hos24-7.com/wholesale/)**.
+
+---
+
 ## Table of Contents
 
 1. [Multilingual Regional Guides](#1-multilingual-regional-guides)
